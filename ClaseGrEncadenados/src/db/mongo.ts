@@ -12,7 +12,6 @@ export const connectToMongo = async() => {
     try{
 
         const mongoUrl = process.env.MONGO_URL;
-        const mongoUrl2= `mongodb+srv://acarazovera:WvGMPHaYL9nrXMks@cluster0.jgonzys.mongodb.net/?appName=Cluster0`
 
         client = new MongoClient(mongoUrl!);
         await client.connect();
