@@ -12,8 +12,8 @@ const start = async () => {
         typeDefs,
         resolvers,
         context: async ({ req }) => {
-            const authHeader = req.headers.authorization;
-            const user = authHeader ? await getUserFromToken(authHeader!) : null;
+            const token = req.headers.authorization || "";
+            const user = token ? await getUserFromToken(token) : null;
             return { user };
         }
     });

@@ -3,102 +3,69 @@ import { getDb } from "../db/mongo";
 import { Collection, ObjectId } from "mongodb";
 import { signToken } from "../auth";
 import { validate } from "graphql";
-import { createUser, validateUser } from "../collections/users";
+import { buyRopita, createUser, validateUser } from "../collections/users";
+import { createRopita, getRopasFromIDs, getRopita, getRopitaPorID } from "../collections/ropita";
 
-
-
-const COLLECTION = "Videojuegos";
-const COLLETION_USERS = "userVideoGames";
 
 export const resolvers: IResolvers = {
-    Query: {
-        getVideoGames: async() => {
-            const db = getDb();
-            return db.collection(COLLECTION).find().toArray();
-        },
-        getVideoGame : async (_, {_id}: {_id:string}) => {
-            const db = getDb();
-            return db.collection(COLLECTION).findOne( {_id: new ObjectId(_id)})
 
+    Query: {
+
+        clothes: async(_, {page, size}) => {
+            return await getRopita(page, size);
+        },
+
+        clothing: async(_, {id}) => {
+            return await getRopitaPorID(id);
         },
 
         me: async(_, __, { user }) => {
-            if(!user) return null;
+            if(!user) throw new Error ("Logeate o na de na");
             
             return {
-                id: user._id.toString(),
+                _id: user._id.toString(),
                 ...user
             }
         }
 
-        
     },
 
     Mutation: {
-        addVideoGame: async (_, {name, releaseYear, platform}: {name: string, releaseYear: number, platform: string}) =>{
-            const db = getDb();
-            const result = await db.collection(COLLECTION).insertOne({
-                name,
-                releaseYear, 
-                platform
-            });
-
-            return {
-                _id: result.insertedId,
-                name, 
-                releaseYear,
-                platform
-            }
-        },
-
+        
         register: async(_, {email, password}: {email: string, password: string}) => {
-            const userId = await createUser(email, password);
-            return signToken(userId);
+            const idDelClienteCreado = await createUser(email, password);
+            return signToken(idDelClienteCreado);
         },
 
         login: async(_, {email, password}: {email: string, password: string}) => {
             const user = await validateUser(email, password);
 
-            if(!user) throw new Error("Esos credenciales te los has inventao Paqui");
+            if(!user) throw new Error("Esos credenciales son incorrectos");
             return signToken(user._id.toString());
         },
 
-        addVideoGameToMyList: async (_, {VideoGameID}: { VideoGameID: string}, {user}) => {
-            if (!user) throw new Error("Por aquí no Puri, logeate");
+        addClothing: async (_, {name, size, color, price}, { user }) =>{
+            if(!user) throw new Error("Tienes que estar logueado para añadir ropa")
 
             const db = getDb();
+            const result  = await createRopita(name, size, color, price);
 
-            const VideoGameToAdd= await db.collection(COLLECTION).findOne({_id: new ObjectId(VideoGameID)});
+            return result;
+            
+        },
 
-            if(!VideoGameToAdd) throw new Error("Te lo inventaste");
+        buyClothing: async (_, {clothingId}, {user}) => {
+            if(!user) throw new Error("Tienes que estar logueado para comprar ropa")
 
-            await db.collection(COLLETION_USERS).updateOne(
-                {_id: user._id},
-                { $addToSet: { myVideoGames: VideoGameToAdd._id}}
-            );
-
-            const updatedUser = await db.collection(COLLETION_USERS).findOne({ _id: user._id})
-
-            if(!updatedUser) throw new Error("Usuario no encontrado después de la ")
-
-            return {
-                id: updatedUser._id.toString(),
-                ...updatedUser
-            }
+            return await buyRopita(clothingId, user._id);
         }
     },
 
 
     User: {
-        listOfMyGames: async(parent) => {
-            const db = getDb();
-            const listOfVideoGameIDs = parent.listOfMyGames as Array<string> || [];
+        clothes: async (parent) => {
+            return await getRopasFromIDs(parent.clothes);
 
-            const VideoGamesListOfObjects = await db.collection(COLLECTION).find({
-                _id: { $in: listOfVideoGameIDs.map(id => new ObjectId(id))}
-            }).toArray();
-
-            return VideoGamesListOfObjects;
         }
     }
 }

@@ -3,32 +3,34 @@ import {gql} from "apollo-server"
 export const typeDefs = gql`
 
     type User {
-        id: ID!
+        _id: ID!
         email: String!
-        listOfMyGames: [VideoGame!]
+        clothes: [Clothing]!
     }
 
 
-    type VideoGame {
+    type Clothing {
         _id: ID!, 
         name: String!, 
-        platform: String!,
-        releaseYear: Int
-    }  
+        size: String!,
+        color: String!,
+        price: Float!
+    }
 
     type Query {
 
         me: User,
-        getVideoGames : [VideoGame!]!
-        getVideoGame(id: ID!) : VideoGame
+        clothes(page: Int, size: Int): [Clothing]!
+        clothing(id: ID!) : Clothing
 
     }
 
     type Mutation {
-        addVideoGame(name: String!, releaseYear: Int, platform: String!): VideoGame!
+
         register(email: String!, password: String!) : String!
         login(email: String!, password: String!): String!
-        addVideoGameToMyList(VideoGameID: ID!): User!
+        addClothing(name: String!, size: String!, color: String!, price: Float!): Clothing!        
+        buyClothing(clothingId: ID!): User!
 
     }
 `;
