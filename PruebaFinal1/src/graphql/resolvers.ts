@@ -4,7 +4,7 @@ import { signToken } from "../auth";
 import { createBook, getBook, getBookPorID, getBooksFromIDs, getLoansFromBookID, listOfBookIDs } from "../collections/books";
 import { borrowBook, createUser, numberOfBooks, validateUser } from "../collections/user";
 import { User } from "../types/user";
-import { Loan } from "../types/loans";
+
 
 export const resolvers: IResolvers = {
 
